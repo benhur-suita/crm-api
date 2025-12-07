@@ -710,6 +710,26 @@ class ChamadosController {
         }
     }
 
+    async getBuscaQuantidadesChamadosAberto(req, res) {
+
+        try {
+            
+            const connection = await db.connect();
+            const [rows] = await connection.query(`
+                SELECT 
+                    COUNT(*) AS totalChamadosAbertos
+                FROM chamados
+                WHERE status = 'ABERTO' AND notificadaAbertura = 0
+            `);
+
+            res.json({ data: rows[0] });
+
+        } catch (erro) {
+            res.status(500).json({ erro: true, mensagem: 'Erro ao buscar Quantidades de Chamados Abertos: ' + erro.message });
+        }
+    }
+
+
     // Esta api salva ou edita um chamado da empresa de manutenção
     async postSalvaChamado(req, res) {
         
@@ -1761,6 +1781,28 @@ class ChamadosController {
         } catch(erro){
             res.status(500).json({ erro: true, mensagem: 'Erro Marcar Comentário Como Lido:' + erro.message });
         }
+    }
+
+    // Ativa as notificações de visualização de chamados
+    async putLigaNotificacoesVisualizacao(req, res) {
+
+        try {
+            
+            // Cria conexão com o banco de dados
+            const connection = await db.connect();  
+            
+            // Atualiza a configuração de notificações de visualização
+            const [atualizaAbertos] = await connection.query(`
+                UPDATE chamados     
+                SET notificadaAbertura = 1
+            `);
+
+            // Retorna sucesso
+            res.status(200).json({ erro: false, mensagem: 'Notificações de visualização ativadas com sucesso.' });
+            
+        } catch (erro) {
+            res.status(500).json({ erro: true, mensagem: 'Erro ao ativar notificações de visualização: ' + erro.message });
+        }   
     }
 
     // Esta api cria um comentario
