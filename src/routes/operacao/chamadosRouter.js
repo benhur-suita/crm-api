@@ -14,10 +14,11 @@ router.get('/carregaListaComentariosChamado/:id', chamadosController.getCarregaL
 router.get('/buscaComentario/:id', chamadosController.getBuscaComentario);
 router.get('/buscaRegistroChamado/:idRegistroChamado', chamadosController.getBuscaRegistroChamado);
 router.get('/buscaProdutosEmpresa/:idEmpresa', chamadosController.getBuscaProdutosEmpresa);
+router.get('/buscaQuantidadesChamadosAberto', chamadosController.getBuscaQuantidadesChamadosAberto);
 
 router.put('/comentarioLido/:idComentario', chamadosController.putComentarioLido);
 router.put('/alteraStatusOrcamento/:idChamado', chamadosController.putAlteraStatusOrcamento);
-
+router.put('/ligaNotificacoesVisualizacao', chamadosController.putLigaNotificacoesVisualizacao);
 router.post('/salvaChamado/:idChamado', chamadosController.postSalvaChamado);
 router.post('/salvaChamadoCliente/:idChamado', chamadosController.postSalvaChamadoCliente);
 router.post('/salvaComentario/:idComentario', chamadosController.postSalvaComentario);
