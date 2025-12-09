@@ -182,10 +182,7 @@ class EmailController {
             // Se encontrar erro na validação sai da rotina
             if (error) {
 
-                return res.status(400).json({
-                    erro: true,
-                    mensagem: error.details[0].message
-                })
+                return res.status(400).json({ erro: true, mensagem: error.details[0].message });
             }
 
             // Função para ordenar os dados conforme a estrutura do INSERT
