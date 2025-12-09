@@ -97,9 +97,13 @@ class StatusClienteController {
         }
     }
     
+    // Salva ou atualiza status de crédito
     async postSalvaStatusNegociacao(req, res) {
 
-        const Joi = require('joi') // para validação
+        // Converte os campos booleanos para 0 e 1
+        req.body.ativo = req.body.ativo ? 1 : 0;
+
+        const Joi = require('joi')
                 
         // Validação do dados de entrada com Joi
         const schemaEmpresa = Joi.object({
@@ -113,7 +117,7 @@ class StatusClienteController {
                 'string.empty': 'Nome Status Negociação Obrigatório.',
                 'string.required': 'Nome Status Negociação Obrigatório.'
             }),
-            ativo: Joi.boolean().required().messages({
+            ativo: Joi.number().required().messages({
                 'number.base': 'Ativo Obrigatório.',
                 'number.empty': 'Ativo Obrigatório.',
                 'number.required': 'Ativo Obrigatório.'
@@ -128,10 +132,7 @@ class StatusClienteController {
             // Se encontrar erro na validação sai da rotina
             if (error) {
 
-                return res.status(400).json({
-                    erro: true,
-                    mensagem: error.details[0].message
-                })
+                return res.status(400).json({ erro: true, mensagem: error.details[0].message });
             }
 
             // Função para ordenar os dados conforme a estrutura do INSERT
