@@ -139,6 +139,10 @@ class EmpresasController {
     // Salva/Edita dados de uma empresa
     async postSalvaEmpresa(req, res){
 
+        // Converte os campos booleanos para 0 e 1
+        req.body.empresaManutencao = req.body.empresaManutencao ? 1 : 0;
+        req.body.ativo = req.body.ativo ? 1 : 0;
+        
         const Joi = require('joi') // para validação
 
         // Validação do dados de entrada com Joi
@@ -241,11 +245,7 @@ class EmpresasController {
 
             // Se encontrar erro na validação sai da rotina
             if (error) {
-
-                return res.status(400).json({
-                    erro: true,
-                    mensagem: error.details[0].message
-                })
+                return res.status(400).json({ erro: true, mensagem: error.details[0].message });
             }
 
             // Função para ordenar os dados conforme a estrutura do INSERT
@@ -517,6 +517,12 @@ class EmpresasController {
         
         try {
 
+            // Converte os campos booleanos para 0 e 1
+            req.body.ativo = req.body.ativo ? 1 : 0;
+            
+            // Formata o valor da hora removendo máscara
+            req.body.valorHora = req.body.valorHora.replace('R$', '').replace(/\./g, '').replace(',', '.').trim()
+            
             const Joi = require('joi') // para validação
 
             const schemaEmpresa = Joi.object({
@@ -559,8 +565,8 @@ class EmpresasController {
                 }),
                 email: Joi.string().allow('', null).optional(),
                 telefone: Joi.string().allow('', null).optional(),
-                valorHora: Joi.number().allow('', null).optional(),
-                ativo: Joi.boolean().required().messages({
+                valorHora: Joi.string().allow('', null).optional(),
+                ativo: Joi.number().required().messages({
                     'number.base': 'Ativo/Inativo Obrigatório.',
                     'number.empty': 'Ativo/Inativo Obrigatório.',
                     'number.required': 'Ativo/Inativo Obrigatório.'
@@ -572,7 +578,7 @@ class EmpresasController {
 
             // Se encontrar erro na validação sai da rotina
             if (error) {
-                return res.status(400).json(error.details[0].message)
+                return res.status(500).json( { erro: true, mensagem: error.details[0].message });
             }
 
             // Cria conexão com o banco de dados
@@ -821,6 +827,13 @@ class EmpresasController {
 
         try {
 
+            // Converte os campos booleanos para 0 e 1
+            req.body.ativo = req.body.ativo ? 1 : 0;
+
+            // Converte prelo de tabela e preço total retirando a mascara
+            req.body.precoTabela = req.body.precoTabela.replace('R$', '').replace(/\./g, '').replace(',', '.').trim()
+            req.body.precoTotal = req.body.precoTotal.replace('R$', '').replace(/\./g, '').replace(',', '.').trim()
+
             const Joi = require('joi');
 
             const schemaProdutoEmpresa = Joi.object({
@@ -859,10 +872,10 @@ class EmpresasController {
                     'number.empty': 'Preço Total Licenças Obrigatório.',
                     'number.required': 'Preço Total Licenças Obrigatório.'
                 }),
-                ativo: Joi.boolean().required().messages({
-                    'boolean.base': 'Estado Obrigatório.',
-                    'boolean.empty': 'Estado Obrigatório.',
-                    'boolean.required': 'Estado Obrigatório.'
+                ativo: Joi.number().required().messages({
+                    'number.base': 'Ativo Obrigatório.',
+                    'number.empty': 'Ativo Obrigatório.',
+                    'number.required': 'Ativo Obrigatório.'
                 })
             });
         
