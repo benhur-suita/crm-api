@@ -98,109 +98,113 @@ class StatusCreditoController {
         }
     }
 
+    // Salva ou atualiza status de crédito
     async postSalvaStatusCredito(req, res) {
 
+        // Converte os campos booleanos para 0 e 1
+        req.body.ativo = req.body.ativo ? 1 : 0;
+
         const Joi = require('joi') // para validação  
-                      
-            // Validação com Joi
-            const schemaEmpresa = Joi.object({
-                idStatusCredito: Joi.number().required().messages({
-                    'number.base': 'ID Status Crédito Obrigatório.',
-                    'number.empty': 'ID Status Crédito Obrigatório.',
-                    'number.required': 'ID Status Crédito Obrigatório.'
-                }),
-                nome: Joi.string().required().messages({
-                    'string.base': 'Nome Status Crédito Obrigatório.',
-                    'string.empty': 'Nome Status Crédito Obrigatório.',
-                    'string.required': 'Nome Status Crédito Obrigatório.'
-                }),
-                ativo: Joi.boolean().required().messages({
-                    'number.base': 'Ativo Obrigatório.',
-                    'number.empty': 'Ativo Obrigatório.',
-                    'number.required': 'Ativo Obrigatório.'
-                })
+                    
+        // Validação com Joi
+        const schemaEmpresa = Joi.object({
+            idStatusCredito: Joi.number().required().messages({
+                'number.base': 'ID Status Crédito Obrigatório.',
+                'number.empty': 'ID Status Crédito Obrigatório.',
+                'number.required': 'ID Status Crédito Obrigatório.'
+            }),
+            nome: Joi.string().required().messages({
+                'string.base': 'Nome Status Crédito Obrigatório.',
+                'string.empty': 'Nome Status Crédito Obrigatório.',
+                'string.required': 'Nome Status Crédito Obrigatório.'
+            }),
+            ativo: Joi.number().required().messages({
+                'number.base': 'Ativo Obrigatório.',
+                'number.empty': 'Ativo Obrigatório.',
+                'number.required': 'Ativo Obrigatório.'
             })
-            
-            try {
-    
-                // Validação com Joi
-                const { error, value } = schemaEmpresa.validate(req.body)
-    
-                // Se encontrar erro na validação sai da rotina
-                if (error) {
-                    return res.status(400).json( { erro: true, mensagem:error.details[0].message })
-                }
-                
-                // Função para ordenar os dados conforme a estrutura do INSERT
-                function prepararDadosParaInsercao(dados) {
-                    return [
-                        dados.nome,
-                        dados.ativo
-                    ]
-                }
-                
-                // Prepara os dados ordenados
-                const parametros = prepararDadosParaInsercao(value);
-    
-                // Cria conexão com o banco de dados
-                const connection = await db.connect();
-                
-                // Busca id da empresa
-                let idStatusCredito = req.params.idStatusCredito || '';
-    
-                // Cria variável para salvar a query de inserção ou alteração
-                var sql = '';
-    
-                // Se o id da empresa retornou em branco cria uma nova empresa
-                // Caso contrário edita os dados
-                if (idStatusCredito == 0 || idStatusCredito == '' ) {
-    
-                    const [rows] = await connection.query('SELECT id FROM status_credito WHERE nome = ?', [value.nome]);
-    
-                    if (rows.length > 0) {
-                        return res.status(409).json({ erro: true, mensagem: 'Status Crédito Já Cadastrado.' });
-                    }
-    
-                    sql = `
-                    INSERT INTO status_credito (                                                      
-                        nome,
-                        ativo) VALUES (?, ?)`;
-    
-                    // Executa a inserção no banco de dados
-                    const [salvaTipoChamado] = await connection.execute(sql, parametros);
-    
-                    res.status(201).json({ idStatusCredito: salvaTipoChamado.insertId });
-    
-                } else {
-    
-                    // Verificação se já existe uma empresa cadastrada com mesmo nome fantasia e id diferente
-                    const [rows] = await connection.execute(
-                        `SELECT id FROM status_credito WHERE id <> ? AND nome = ?`,[idStatusCredito, value.nome]
-                    );
-    
-                    // Se existir sai da api
-                    if (rows.length > 0) {
-                        return res.status(409).json({ erro: true, mensagem: 'Status Crédito Já Cadastrado.' });
-                    };
-    
-                    // Para UPDATE também precisamos ordenar os dados corretamente
-                    sql = `
-                        UPDATE status_credito SET 
-                        nome = ?,
-                        ativo = ? WHERE id = ?`
-    
-                    // Adiciona o idStatusCredito no final dos parâmetros para o UPDATE
-                    const parametrosUpdate = [...parametros, idStatusCredito];
-    
-                    // Executa a atualização no banco de dados
-                    const [alteraTipoChamado] = await connection.execute(sql, parametrosUpdate);
-    
-                    res.status(201).json({ idStatusCredito: idStatusCredito });
-                }
-    
-            } catch (erro) {
-                res.status(500).json({ erro: true, mensagem: 'Erro ao Salvar Status Crédito: ' + erro.message });
+        })
+        
+        try {
+
+            // Validação com Joi
+            const { error, value } = schemaEmpresa.validate(req.body)
+
+            // Se encontrar erro na validação sai da rotina
+            if (error) {
+                return res.status(400).json( { erro: true, mensagem:error.details[0].message });
             }
+            
+            // Função para ordenar os dados conforme a estrutura do INSERT
+            function prepararDadosParaInsercao(dados) {
+                return [
+                    dados.nome,
+                    dados.ativo
+                ]
+            }
+            
+            // Prepara os dados ordenados
+            const parametros = prepararDadosParaInsercao(value);
+
+            // Cria conexão com o banco de dados
+            const connection = await db.connect();
+            
+            // Busca id da empresa
+            let idStatusCredito = req.params.idStatusCredito || '';
+
+            // Cria variável para salvar a query de inserção ou alteração
+            var sql = '';
+
+            // Se o id da empresa retornou em branco cria uma nova empresa
+            // Caso contrário edita os dados
+            if (idStatusCredito == 0 || idStatusCredito == '' ) {
+
+                const [rows] = await connection.query('SELECT id FROM status_credito WHERE nome = ?', [value.nome]);
+
+                if (rows.length > 0) {
+                    return res.status(409).json({ erro: true, mensagem: 'Status Crédito Já Cadastrado.' });
+                }
+
+                sql = `
+                INSERT INTO status_credito (                                                      
+                    nome,
+                    ativo) VALUES (?, ?)`;
+
+                // Executa a inserção no banco de dados
+                const [salvaTipoChamado] = await connection.execute(sql, parametros);
+
+                res.status(201).json({ idStatusCredito: salvaTipoChamado.insertId });
+
+            } else {
+
+                // Verificação se já existe uma empresa cadastrada com mesmo nome fantasia e id diferente
+                const [rows] = await connection.execute(
+                    `SELECT id FROM status_credito WHERE id <> ? AND nome = ?`,[idStatusCredito, value.nome]
+                );
+
+                // Se existir sai da api
+                if (rows.length > 0) {
+                    return res.status(409).json({ erro: true, mensagem: 'Status Crédito Já Cadastrado.' });
+                };
+
+                // Para UPDATE também precisamos ordenar os dados corretamente
+                sql = `
+                    UPDATE status_credito SET 
+                    nome = ?,
+                    ativo = ? WHERE id = ?`
+
+                // Adiciona o idStatusCredito no final dos parâmetros para o UPDATE
+                const parametrosUpdate = [...parametros, idStatusCredito];
+
+                // Executa a atualização no banco de dados
+                const [alteraTipoChamado] = await connection.execute(sql, parametrosUpdate);
+
+                res.status(201).json({ idStatusCredito: idStatusCredito });
+            }
+
+        } catch (erro) {
+            res.status(500).json({ erro: true, mensagem: 'Erro ao Salvar Status Crédito: ' + erro.message });
+        }
     }
 
     async deleteStatusCredito(req, res) {
