@@ -101,10 +101,13 @@ class RamosAtividadesController {
     // Salva ou altera o ramo de atividade
     async postSalvaRamoAtividade(req, res) {
 
+        // Converte os campos booleanos para 0 e 1
+        req.body.ativo = req.body.ativo ? 1 : 0;
+
         const Joi = require('joi') // para validação
         
         // Validação do dados de entrada com Joi
-        const schemaEmpresa = Joi.object({
+        const schemaRamoAtividade = Joi.object({
             idRamoAtividade: Joi.number().required().messages({
                 'number.base': 'ID Ramo Atividade Obrigatório.',
                 'number.empty': 'ID Ramo Atividade Obrigatório.',
@@ -113,7 +116,7 @@ class RamosAtividadesController {
             nome: Joi.string().required().messages({
                 'string.empty': 'Nome Ramo Atividade Obrigatório.'
             }),
-            ativo: Joi.boolean().required().messages({
+            ativo: Joi.number().required().messages({
                 'number.base': 'Ativo Obrigatório.',
                 'number.empty': 'Ativo Obrigatório.',
                 'number.required': 'Ativo Obrigatório.'
@@ -123,15 +126,11 @@ class RamosAtividadesController {
         try {
             
             // Validação com Joi
-            const { error, value } = schemaEmpresa.validate(req.body)
+            const { error, value } = schemaRamoAtividade.validate(req.body)
 
             // Se encontrar erro na validação sai da rotina
             if (error) {
-
-                return res.status(400).json({
-                    erro: true,
-                    mensagem: error.details[0].message
-                })
+                return res.status(400).json({ erro: true, mensagem: error.details[0].message });
             }
 
             // Função para ordenar os dados conforme a estrutura do INSERT
