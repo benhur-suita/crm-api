@@ -101,6 +101,12 @@ class ProdutoController {
     // Esta api insere ou altera um produto
     async postSalvaProduto(req, res) {
       
+         // Converte os campos booleanos para 0 e 1
+        req.body.ativo = req.body.ativo ? 1 : 0;
+        
+        // Retira a formatação monetária do campo precoTabela
+        req.body.precoTabela.replace('R$', '').trim().replace(/\./g, '').replace(',', '.');
+
         const Joi = require('joi') // para validação  
       
         // Validação com Joi
@@ -115,12 +121,12 @@ class ProdutoController {
                 'number.empty': 'ID Produto Obrigatório.',
                 'number.required': 'ID Produto Obrigatório.'
             }),
-            precoTabela: Joi.number().required().messages({
-                'number.base': 'Preço Licença Obrigatório.',
-                'number.empty': 'ID Produto Obrigatório.',
-                'number.required': 'ID Produto Obrigatório.'
+            precoTabela: Joi.string().required().messages({
+                'string.base': 'Preço Licença Obrigatório.',
+                'string.empty': 'ID Produto Obrigatório.',
+                'string.required': 'ID Produto Obrigatório.'
             }),
-            ativo: Joi.boolean().required().messages({
+            ativo: Joi.number().required().messages({
                 'number.base': 'Ativo Obrigatório.',
                 'number.empty': 'Ativo Obrigatório.',
                 'number.required': 'Ativo Obrigatório.'
@@ -134,7 +140,7 @@ class ProdutoController {
 
           // Se encontrar erro na validação sai da rotina
           if (error) {
-              return res.status(400).json({ erro: true, mensagem: error.details[0].message })
+              return res.status(400).json({ erro: true, mensagem: error.details[0].message });
           }
           
           // Função para ordenar os dados conforme a estrutura do INSERT
