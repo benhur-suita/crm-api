@@ -98,6 +98,9 @@ class TipoChamadoController {
     // Esta api insere um novo tipo de chamado
     async postSalvaTipoChamado(req, res) {
       
+        // Converte os campos booleanos para 0 e 1
+        req.body.ativo = req.body.ativo ? 1 : 0;
+
         const Joi = require('joi') // para validação  
               
         // Validação com Joi
@@ -112,7 +115,7 @@ class TipoChamadoController {
                 'string.empty': 'Nome Tipo Chamado Obrigatório.',
                 'string.required': 'Nome Tipo Chamado Obrigatório.'
             }),
-            ativo: Joi.boolean().required().messages({
+            ativo: Joi.number().required().messages({
                 'number.base': 'Ativo Obrigatório.',
                 'number.empty': 'Ativo Obrigatório.',
                 'number.required': 'Ativo Obrigatório.'
@@ -126,7 +129,7 @@ class TipoChamadoController {
 
           // Se encontrar erro na validação sai da rotina
           if (error) {
-              return res.status(400).json( { erro: true, mensagem:error.details[0].message })
+              return res.status(400).json( { erro: true, mensagem:error.details[0].message });
           }
           
           // Função para ordenar os dados conforme a estrutura do INSERT
