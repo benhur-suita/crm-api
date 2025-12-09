@@ -843,7 +843,7 @@ class ChamadosController {
 
             // Se encontrar erro na validação sai da rotina com a mensagem de erro
             if (error) {
-                return res.status(400).json({ erro: true, mensagem: error.details[0].message })
+                return res.status(400).json({ erro: true, mensagem: error.details[0].message });
             }
         
             // Função para preparar os dados para inserção no banco
@@ -1455,7 +1455,7 @@ class ChamadosController {
 
             // Se encontrar erro na validação sai da rotina com a mensagem de erro
             if (error) {
-                return res.status(400).json({ erro: true, mensagem: error.details[0].message })
+                return res.status(400).json({ erro: true, mensagem: error.details[0].message });
             }
         
             // Função para preparar os dados para inserção no banco
