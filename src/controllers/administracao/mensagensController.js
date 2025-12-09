@@ -133,6 +133,9 @@ class MensagensController {
     // Salva ou altera mensagem
     async postSalvaMensagem(req, res) {
 
+         // Converte os campos booleanos para 0 e 1
+        req.body.ativo = req.body.ativo ? 1 : 0;
+        
         const Joi = require('joi') // para validação
         
         // Validação do dados de entrada com Joi
@@ -172,7 +175,7 @@ class MensagensController {
                 'string.empty': 'Corpo Obrigatório.',
                 'string.required': 'Corpo Obrigatório.'
             }),
-            ativo: Joi.boolean().required().messages({
+            ativo: Joi.number().required().messages({
                 'number.base': 'Ativo Obrigatório.',
                 'number.empty': 'Ativo Obrigatório.',
                 'number.required': 'Ativo Obrigatório.'
@@ -186,11 +189,7 @@ class MensagensController {
 
             // Se encontrar erro na validação sai da rotina
             if (error) {
-
-                return res.status(400).json({
-                    erro: true,
-                    mensagem: error.details[0].message
-                })
+                return res.status(400).json({ erro: true, mensagem: error.details[0].message });
             }
 
             // Função para ordenar os dados conforme a estrutura do INSERT
